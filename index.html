@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neo Wave - Danh sách dự án</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        orange: {
+                            brand: '#E57B2F', // Màu cam thương hiệu cho giá tiền
+                        },
+                        gray: {
+                            50: '#F9FAFB',
+                            100: '#F3F4F6',
+                            200: '#E5E7EB',
+                            300: '#D1D5DB',
+                            400: '#9CA3AF',
+                            500: '#6B7280',
+                            600: '#4B5563',
+                            900: '#111827',
+                        }
+                    },
+                    boxShadow: {
+                        'card': '0 2px 8px -2px rgba(0, 0, 0, 0.04), 0 4px 16px -4px rgba(0, 0, 0, 0.02)',
+                        'subtle': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; padding: 2rem 1rem; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- SVG Icons ---
+        const IconLogo = () => (
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 4L10 20H14L8 4H4Z" fill="#111827"/>
+                <path d="M10 4L16 20H20L14 4H10Z" fill="#111827"/>
+            </svg>
+        );
+        const IconSearch = ({ className = "w-4 h-4" }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        );
+        const IconMoon = () => (
+            <svg className="w-5 h-5 text-gray-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        );
+        const IconChevronDown = () => (
+            <svg className="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        );
+        const IconArrowRight = () => (
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        );
+        const IconBookmark = () => (
+            <svg className="w-4 h-4 text-gray-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
+        );
+        const IconSparkles = () => (
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v18M3 12h18M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>
+        );
+        const IconClock = () => (
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        );
+        const IconRefresh = () => (
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+        );
+
+        // --- Data ---
+        const projectsData = [
+            {
+                id: 1,
+                tag: 'Nội thất',
+                title: 'Căn hộ The Peak Midtown',
+                price: '350.000.000 VNĐ',
+                description: 'Thiết kế nội thất căn hộ cao cấp hiện đại với tone màu ấm cúng.',
+                image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 2,
+                tag: 'Kiến trúc',
+                title: 'Biệt thự Villa Park',
+                price: '2.800.000.000 VNĐ',
+                description: 'Thiết kế biệt thự hiện đại kết hợp không gian xanh và tiện nghi.',
+                image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 3,
+                tag: 'F&B',
+                title: 'Chuỗi cà phê The Coffee House',
+                price: '120.000.000 VNĐ',
+                description: 'Thiết kế không gian quán cà phê ấm áp, tối ưu trải nghiệm khách hàng.',
+                image: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 4,
+                tag: 'Web / App',
+                title: 'Website E-commerce Fashion',
+                price: '180.000.000 VNĐ',
+                description: 'Thiết kế website bán hàng thời trang hiện đại, chuẩn UX/UI.',
+                image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80' // Using dashboard/UI placeholder
+            },
+            {
+                id: 5,
+                tag: 'Văn phòng',
+                title: 'Văn phòng Smart Office',
+                price: '750.000.000 VNĐ',
+                description: 'Thiết kế không gian làm việc mở, hiện đại và truyền cảm hứng.',
+                image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 6,
+                tag: 'Nhà hàng',
+                title: 'Nhà hàng Hương Việt',
+                price: '300.000.000 VNĐ',
+                description: 'Không gian nhà hàng đậm chất Việt, tinh tế và sang trọng.',
+                image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 7,
+                tag: 'App Mobile',
+                title: 'Ứng dụng Mobile Banking',
+                price: '250.000.000 VNĐ',
+                description: 'Thiết kế UI/UX ứng dụng ngân hàng hiện đại, bảo mật và thân thiện.',
+                image: 'https://images.unsplash.com/photo-1616469829581-73993eb86b02?auto=format&fit=crop&w=600&q=80' // UI mockup placeholder
+            },
+            {
+                id: 8,
+                tag: 'Kiến trúc',
+                title: 'Resort nghỉ dưỡng Phú Quốc',
+                price: '3.500.000.000 VNĐ',
+                description: 'Thiết kế resort nghỉ dưỡng cao cấp gần gũi thiên nhiên.',
+                image: 'https://images.unsplash.com/photo-1582610116397-edb318620f90?auto=format&fit=crop&w=600&q=80'
+            }
+        ];
+
+        // --- Components ---
+        const Header = () => (
+            <header className="flex items-center justify-between py-5 px-6 lg:px-8 border-b border-gray-100">
+                <div className="flex items-center gap-12">
+                    <div className="flex items-center gap-2 cursor-pointer">
+                        <IconLogo />
+                        <span className="font-bold text-lg tracking-tight text-gray-900 mt-0.5">NEO WAVE</span>
+                    </div>
+                    <nav className="hidden lg:flex items-center gap-8">
+                        <a href="#" className="text-sm font-semibold text-gray-900">Dự án</a>
+                        <a href="#" className="text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">Giới thiệu</a>
+                        <a href="#" className="text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">Dịch vụ</a>
+                        <a href="#" className="text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">Liên hệ</a>
+                    </nav>
+                </div>
+                
+                <div className="flex items-center gap-4">
+                    <div className="hidden md:flex relative group">
+                        <input 
+                            type="text" 
+                            placeholder="Tìm kiếm dự án, ngành nghề..." 
+                            className="w-64 pl-4 pr-10 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:border-gray-300 focus:ring-1 focus:ring-gray-300 transition-all placeholder-gray-400"
+                        />
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                            <IconSearch className="w-4 h-4" />
+                        </div>
+                    </div>
+                    <button className="w-10 h-10 flex items-center justify-center rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors">
+                        <IconMoon />
+                    </button>
+                    <button className="bg-gray-900 hover:bg-gray-800 text-white text-sm font-medium py-2.5 px-5 rounded-lg flex items-center gap-2 transition-colors">
+                        Liên hệ ngay
+                        <IconArrowRight />
+                    </button>
+                </div>
+            </header>
+        );
+
+        const Filters = () => (
+            <div className="px-6 lg:px-8 py-6 flex flex-wrap items-center gap-4">
+                <div className="relative flex-grow min-w-[280px]">
+                    <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+                        <IconSearch className="w-4.5 h-4.5" />
+                    </div>
+                    <input 
+                        type="text" 
+                        placeholder="Tìm kiếm dự án, ngành nghề, mô tả..." 
+                        className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-[14px] text-gray-900 focus:outline-none focus:border-gray-300 transition-all placeholder-gray-400 font-medium"
+                    />
+                </div>
+
+                <div className="flex-shrink-0 w-48 border border-gray-200 rounded-xl px-4 py-2 bg-white cursor-pointer hover:border-gray-300 transition-colors">
+                    <div className="text-[11px] font-medium text-gray-500 mb-0.5">Ngành nghề</div>
+                    <div className="flex items-center justify-between">
+                        <span className="text-[13px] font-semibold text-gray-900">Tất cả ngành nghề</span>
+                        <IconChevronDown />
+                    </div>
+                </div>
+
+                <div className="flex-shrink-0 w-48 border border-gray-200 rounded-xl px-4 py-2 bg-white cursor-pointer hover:border-gray-300 transition-colors">
+                    <div className="text-[11px] font-medium text-gray-500 mb-0.5">Khoảng giá</div>
+                    <div className="flex items-center justify-between">
+                        <span className="text-[13px] font-semibold text-gray-900">Tất cả mức giá</span>
+                        <IconChevronDown />
+                    </div>
+                </div>
+
+                <div className="flex-shrink-0 ml-auto flex items-center gap-3">
+                    <span className="text-[13px] text-gray-500 font-medium">Sắp xếp theo</span>
+                    <div className="flex bg-white rounded-lg p-1 border border-gray-200 shadow-sm">
+                        <button className="flex items-center gap-1.5 px-4 py-1.5 bg-gray-900 text-white rounded-md text-[13px] font-medium transition-colors shadow-sm">
+                            <IconSparkles />
+                            Mới nhất
+                        </button>
+                        <button className="flex items-center gap-1.5 px-4 py-1.5 text-gray-600 hover:text-gray-900 rounded-md text-[13px] font-medium transition-colors">
+                            <IconClock />
+                            Cũ nhất
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const ProjectCard = ({ project }) => (
+            <div className="group flex flex-col bg-white rounded-[20px] border border-gray-100 overflow-hidden hover:shadow-card hover:border-gray-200 transition-all duration-300 h-full">
+                {/* Image Section */}
+                <div className="relative h-[180px] w-full overflow-hidden bg-gray-100">
+                    <img 
+                        src={project.image} 
+                        alt={project.title} 
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <button className="absolute top-3 right-3 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-subtle text-gray-600 hover:text-gray-900 transition-colors">
+                        <IconBookmark />
+                    </button>
+                </div>
+
+                {/* Content Section */}
+                <div className="flex flex-col flex-grow p-5">
+                    <div className="mb-3">
+                        <span className="inline-block px-2.5 py-1 bg-gray-100 text-gray-600 text-[11px] font-medium rounded-full">
+                            {project.tag}
+                        </span>
+                    </div>
+                    <h3 className="text-[16px] font-bold text-gray-900 leading-tight mb-1">
+                        {project.title}
+                    </h3>
+                    <p className="text-[14px] font-semibold text-orange-brand mb-2">
+                        {project.price}
+                    </p>
+                    <p className="text-[13px] text-gray-500 leading-relaxed line-clamp-2 mb-5">
+                        {project.description}
+                    </p>
+                    
+                    {/* Action Button - Pushed to bottom */}
+                    <button className="mt-auto w-full flex items-center justify-center gap-2 py-2.5 border border-gray-200 rounded-xl text-[13px] font-semibold text-gray-900 group-hover:border-gray-300 group-hover:bg-gray-50 transition-all">
+                        Xem chi tiết
+                        <IconArrowRight />
+                    </button>
+                </div>
+            </div>
+        );
+
+        const App = () => {
+            return (
+                <div className="w-full max-w-[1240px] mx-auto bg-white rounded-[24px] shadow-sm overflow-hidden mb-12">
+                    <Header />
+                    
+                    <main>
+                        <Filters />
+                        
+                        {/* Info Bar */}
+                        <div className="px-6 lg:px-8 pb-4 flex items-center justify-between">
+                            <h2 className="text-[14px] text-gray-500 font-medium">
+                                Hiển thị <span className="font-bold text-orange-brand">24</span> dự án
+                            </h2>
+                            <button className="flex items-center gap-1.5 text-[13px] font-medium text-gray-600 hover:text-gray-900 transition-colors">
+                                Đặt lại bộ lọc
+                                <IconRefresh />
+                            </button>
+                        </div>
+
+                        {/* Grid */}
+                        <div className="px-6 lg:px-8 pb-8">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                                {projectsData.map(project => (
+                                    <ProjectCard key={project.id} project={project} />
+                                ))}
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
